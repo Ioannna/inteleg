@@ -203,7 +203,7 @@ Then open the Actions tab on GitHub for the run results, and open the Pages URL.
 
 ## Changes from the approved plan
 
-In progress. Recorded so far:
+In progress until the squash-merge and the first deploy. Recorded so far:
 
 **Action versions.** These are the latest major tags in each repository, read with `git ls-remote --tags` on 2026-12-03. Each `action.yml` was checked to confirm that the inputs used still exist.
 
@@ -229,4 +229,53 @@ In progress. Recorded so far:
   - `lmdb` and `msgpackr-extract`: `node-gyp-build-optional-packages`
 
   The earlier `npm install` showed the generic `node-gyp rebuild` for three of them.
-- The CI data is still to come, from the pull request runs. The decision waits for it.
+
+**Reading CI data.**
+
+- GitHub's job-log API returns 403 without signing in, even for a public repository, and the GitHub CLI isn't installed.
+- The step results and the annotations are public. With the owner's approval, the temporary experiment printed its data as `::notice::` annotations.
+- It printed only:
+  - the Node and npm versions
+  - the `npm ci` warning lines
+  - `npm install-scripts ls`
+  - the bundle file names
+  - the PASS/FAIL lines.
+
+  It printed no environment variables or tokens.
+
+**Pull request runs (PR #1).**
+
+| Run | Commit | Result |
+|---|---|---|
+| [47151425717](https://github.com/Ioannna/inteleg/actions/runs/47151425717) | `49fadb6` U02 | `build` green: install, lint, test, build. Upload and `deploy` skipped. |
+| [47154506343](https://github.com/Ioannna/inteleg/actions/runs/47154506343) | `f189017` failing test (temporary) | Test failed ("expected true to be false"). Build, upload and `deploy` skipped. |
+| [47154753535](https://github.com/Ioannna/inteleg/actions/runs/47154753535) | `df19f2f` revert of the failing test | Green |
+| [47155632276](https://github.com/Ioannna/inteleg/actions/runs/47155632276) | `8c9a99c` install-scripts experiment (temporary) | Green, with the data below |
+| [47156116570](https://github.com/Ioannna/inteleg/actions/runs/47156116570) | `b823f8f` revert of the experiment | Green. The branch content equals `49fadb6` again. |
+
+**allowScripts: CI data (ubuntu-latest).**
+
+- **Versions:** Node v26.13.1 and npm 11.20.0, the same as local.
+- **Normal `npm ci`:** the same warning as local, for the same four packages and the same scripts.
+- **`npm ci --ignore-scripts`:**
+  - no warnings
+  - `ng lint`, `ng test --watch=false` and `ng build`: PASS
+  - bundle `main-MXF3NSRR.js` and `styles-5INURTSO.css`, the same file names as the normal install. With output hashing, that means identical content.
+
+**allowScripts decision: deny all four.**
+
+```powershell
+npm install-scripts deny @parcel/watcher esbuild lmdb msgpackr-extract
+```
+
+- **What it writes:** `frontend/package.json` gets `"allowScripts"`, with `false` for each package.
+- **Why:**
+  - Nothing in lint, test, build or `ng serve` needs these scripts, on Windows or on Linux.
+  - npm 11.20.0 still runs unreviewed scripts with a warning. Its docs say a future release will block them by default. Denying now makes the project behave the same either way, and it removes the warning.
+  - npm's docs disagree on whether `false` entries are already skipped in 11.20.0. The `npm ci` docs say they are, and the `deny-scripts` docs say only the reporting changes. Both cases are covered: either nothing changes, or the result is the `--ignore-scripts` case proven above.
+- **Local check after the change:**
+  - `npm ci` prints no `install-scripts` warning.
+  - `npm install-scripts ls` reports "No packages with unreviewed install scripts".
+  - Lint, tests and build pass, and the bundle is identical.
+- **In CI:** npm is the same 11.20.0 there, so the warning is expected to be gone too. This can't be read without signing in. The owner can check the Install step of the final run.
+- **npm quirk:** `npm install-scripts deny … --dry-run` wrote to `package.json` anyway, so the real `deny` that followed reported "Nothing to deny". The result is the intended one.

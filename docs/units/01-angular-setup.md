@@ -1,6 +1,6 @@
 # U01: Angular setup
 
-**Status:** Approved
+**Status:** Done
 **Iteration:** 1, Home page ([index](README.md))
 **Depends on:** nothing
 
@@ -148,12 +148,78 @@ npx ng serve
 
 ## Definition of done
 
-- [ ] Build, lint and tests pass with no errors or warnings.
-- [ ] All acceptance criteria are met.
-- [ ] UI checks at 320, 360 and 414: not applicable, because there is no UI yet.
-- [ ] This file records what changed from the approved plan.
-- [ ] The code has been reviewed and can be explained line by line.
+- [x] Build, lint and tests pass with no errors or warnings.
+- [x] All acceptance criteria are met.
+- [x] UI checks at 320, 360 and 414: not applicable, because there is no UI yet.
+- [x] This file records what changed from the approved plan.
+- [x] The code has been reviewed by the owner.
 
 ## Changes from the approved plan
 
-To be filled in when the unit is done.
+**Versions.** Node 26.13.1 and npm 11.20.0. `npx @angular/cli@22` resolved to CLI 22.3.0, and the app runs Angular 22.3.2, TypeScript 6.0.3 and angular-eslint 22.8.0, with `typescript-eslint` 8.74.0 (see the audit below). Risk 1 is closed: the CLI's `engines.node` is `^22.22.3 || ^24.15.0 || >=26.0.0`, and the default unit-test runner is Vitest.
+
+**Commands.** `ng new` and `ng generate component home` ran exactly as planned. `ng add angular-eslint` needs a yes/no confirmation, and it fails with "No terminal detected" in a non-interactive shell, so the command used was:
+
+```powershell
+npx ng add angular-eslint --skip-confirmation
+```
+
+The result is the same as answering "yes".
+
+**Angular 22 CLI defaults (scope item 2).**
+
+- File names: the 2025 style guide (`--file-name-style-guide 2025`), with `home.ts` and class `Home`.
+- Unit-test runner: Vitest 5, with jsdom (`@angular/build:unit-test`).
+- Change detection: zoneless. There is no `zone.js` dependency and no `provideZoneChangeDetection`. `OnPush` is the default strategy in Angular 22, so generated components don't set `changeDetection`.
+- Strictness: `tsconfig.json` sets neither `"strict": true` nor `strictTemplates`, because both default to `true` in TypeScript 6 and Angular 22. This was checked in the TypeScript API and in the Angular compiler options.
+- Standalone components are the default (`--standalone` defaults to `true`).
+
+**Files not in the plan.**
+
+- `frontend/.prettierrc` and the `prettier` devDependency: the CLI generates them by default. They are kept as a CLI default (owner's decision). No format script was added.
+- `frontend/src/app/app.ts`: the unused `title` signal and the `signal` import were removed. Only the deleted welcome template used them.
+- `frontend/src/app/home/home.html`: the generated `<p>home works!</p>` was removed, so Home has no visible content. The file is now empty.
+- `frontend/package.json`: `ng add` also added a `"lint": "ng lint"` script and the dependencies `eslint`, `@eslint/js`, `typescript-eslint` and `angular-eslint`.
+- `frontend/angular.json`:
+  - `ng add` added the `lint` target and `"schematicCollections": ["angular-eslint"]` under `cli`. The second makes `ng generate` use angular-eslint's schematics, which wrap Angular's own.
+  - `"analytics": false` under `cli`, written by the CLI when the owner answered "No" to its usage-analytics prompt during a local `ng build`. It is kept, so anyone who clones the repository isn't asked, and the CLI sends no usage data from this workspace.
+
+**Dependency audit and typescript-eslint upgrade.** After `npm ci`, `npm audit` reported 7 moderate vulnerabilities, and `npm audit --omit=dev` reported none.
+
+- **Cause:** one package, `minimatch` 10.2.6. It has two advisories: GHSA-g3hv-75wg-m249 (denial of service through crafted glob patterns) and GHSA-c859-jr93-m5j4 (`minimatch.escape()` output doesn't match the literal input).
+- **Where it came from:** `typescript-eslint` 8.72.2, which `ng add` pinned exactly, pulled it in through `@typescript-eslint/typescript-estree`. The other 6 reports were the `typescript-eslint` packages that depend on it.
+- **Reach:** devDependencies only, used only by `ng lint`. Nothing reaches the production bundle.
+- **Fix:** `typescript-eslint` raised to exactly 8.74.0 with a normal install, not `npm audit fix`:
+
+  ```powershell
+  npm install --save-dev --save-exact typescript-eslint@8.74.0
+  ```
+
+  This is a minor version inside the same major. angular-eslint 22.8.0 accepts `typescript-eslint` `^8.0.0` and already used 8.74.0 internally, so the duplicate copy is gone. Every package now resolves to `minimatch` 11.0.10.
+- **Result:** `npm audit` and `npm audit --omit=dev` both report 0 vulnerabilities. Build, tests and lint pass again, and the production bundle is byte-identical (`main-MXF3NSRR.js`, before and after).
+
+**Linting.** The generated `eslint.config.js` already includes `angular.configs.templateAccessibility`, so only `@typescript-eslint/no-explicit-any` was added. `tseslint.configs.recommended` already sets that rule to `error`. It is still listed explicitly, so the `CLAUDE.md` rule is visible in the config.
+
+**Other findings.**
+
+- `frontend/public/` is empty after the favicon is deleted, so Git doesn't track it. The build was checked with the folder removed and passes with no warnings. U05 adds files to it again.
+- `git add --renormalize .` changed nothing, because every committed file was already stored as LF.
+- Empty files (`app.css`, `home.css`, `home.html`) show `i/none` in `git ls-files --eol`, because they have no line endings to report.
+- Working copies created on Windows (for example `tsconfig.json`) still have CRLF locally. Git stores them as LF, as `.gitattributes` requires.
+- `npm ci` warns that 4 packages (`@parcel/watcher`, `esbuild`, `lmdb`, `msgpackr-extract`) have install scripts not covered by `allowScripts`. Build, test and lint pass with the current install. The decision is deferred to U02, where CI runs `npm ci`.
+- The IDE flags `angular.processInlineTemplates` in the generated `eslint.config.js` as deprecated. This is a hint, not a lint or build warning. It is left as generated.
+
+**Acceptance results (2026-12-03).**
+
+| Check | Result |
+|---|---|
+| `npx ng version` | Angular CLI 22.3.0, Angular 22.3.2, Node.js 26.13.1 |
+| `npx ng build` | Succeeded, no warnings (initial bundle 191.68 kB) |
+| `npx ng test --watch=false` | 2 files, 3 tests passed |
+| `npx ng lint` | All files pass linting |
+| `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities (after the `typescript-eslint` upgrade) |
+| `npx ng serve`, page source | `<html lang="ro">`, title "înțeleg", meta description present, no favicon `<link>` |
+| `npx ng serve`, rendered DOM (headless Edge) | `<router-outlet>` followed by an empty `<app-home>`, with no placeholder content |
+| `/favicon.ico` | 404 (accepted until U05) |
+| `git ls-files --eol` | `i/lf` for every text file. The PNG is `-text`, and empty files are `none`. New files were checked in a temporary index, so nothing was staged. |
+| `any` as a type under `frontend/` | None found (searched excluding `node_modules`, `dist` and `.angular`) |

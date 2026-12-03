@@ -111,7 +111,7 @@ This iteration builds the Home page (Header and Hero) as designed in Figma, in A
 
 | # | Unit | Goal | Stories | Depends on | Status | Commit |
 |---|---|---|---|---|---|---|
-| 01 | [Angular setup](01-angular-setup.md) | An empty, strict Angular app in `frontend/`, with linting and line-ending rules | Foundation | — | Approved | — |
+| 01 | [Angular setup](01-angular-setup.md) | An empty, strict Angular app in `frontend/`, with linting and line-ending rules | Foundation | — | Done | — |
 | 02 | Deploy | Build, lint and test on every push to `main`, and publish to GitHub Pages; root README | US-5 | 01 | Not started | — |
 | 03 | Design tokens | `tokens.css` from Figma, global base styles and the global focus rule | Foundation | 01 | Not started | — |
 | 04 | Typography and font | Self-hosted Nunito and the `.text-*` classes | US-1, US-6 | 03 | Not started | — |

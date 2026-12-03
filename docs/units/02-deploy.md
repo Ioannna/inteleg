@@ -1,6 +1,6 @@
 # U02: Deploy
 
-**Status:** Approved
+**Status:** Done (post-deploy checks pending, see below)
 **Iteration:** 1, Home page ([index](README.md))
 **Depends on:** [U01](01-angular-setup.md)
 
@@ -195,15 +195,27 @@ Then open the Actions tab on GitHub for the run results, and open the Pages URL.
 
 ## Definition of done
 
-- [ ] Build, lint and tests pass with no errors or warnings, locally and in CI.
-- [ ] All acceptance criteria are met.
-- [ ] UI checks at 320, 360 and 414: not applicable, because there is no UI yet.
-- [ ] This file records what changed from the approved plan.
+- [x] Build, lint and tests pass with no errors or warnings, locally and in CI.
+- [ ] All acceptance criteria are met. Everything that can be checked before the merge is met. The post-deploy checks below are pending.
+- [x] UI checks at 320, 360 and 414: not applicable, because there is no UI yet.
+- [x] This file records what changed from the approved plan.
 - [ ] The code has been reviewed by the owner.
+
+## Pending, verified after the merge
+
+These checks can only run after the squash-merge to `main`. Their results are recorded in the U03 commit, together with U02's Commit column in the units index.
+
+1. **First deploy:** the push to `main` runs the workflow, and both `build` and `deploy` are green.
+2. **Live URL:** `https://ioannna.github.io/inteleg/`:
+   - returns 200
+   - its page source has `<base href="/inteleg/">`, `<html lang="ro">`, the title "înțeleg" and the meta description
+   - the JS and CSS files load with 200, with no 404 except the accepted `/favicon.ico`
+   - every request goes to `ioannna.github.io` only.
+3. **`github-pages` environment rule:** in Settings → Environments, the deployment branch rule allows only `main`.
 
 ## Changes from the approved plan
 
-In progress until the squash-merge and the first deploy. Recorded so far:
+Recorded before the merge:
 
 **Action versions.** These are the latest major tags in each repository, read with `git ls-remote --tags` on 2026-12-03. Each `action.yml` was checked to confirm that the inputs used still exist.
 
@@ -252,6 +264,7 @@ In progress until the squash-merge and the first deploy. Recorded so far:
 | [47154753535](https://github.com/Ioannna/inteleg/actions/runs/47154753535) | `df19f2f` revert of the failing test | Green |
 | [47155632276](https://github.com/Ioannna/inteleg/actions/runs/47155632276) | `8c9a99c` install-scripts experiment (temporary) | Green, with the data below |
 | [47156116570](https://github.com/Ioannna/inteleg/actions/runs/47156116570) | `b823f8f` revert of the experiment | Green. The branch content equals `49fadb6` again. |
+| [47161454776](https://github.com/Ioannna/inteleg/actions/runs/47161454776) | `9b108bd` deny unneeded install scripts | `build` green: install, lint, test, build. Upload and `deploy` skipped. |
 
 **allowScripts: CI data (ubuntu-latest).**
 

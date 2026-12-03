@@ -18,8 +18,4 @@ describe('Home', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('fails on purpose to check that CI stops (U02, reverted)', () => {
-    expect(true).toBe(false);
-  });
 });

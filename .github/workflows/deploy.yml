@@ -30,7 +30,16 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install
-        run: npm ci
+        shell: bash
+        run: |
+          note() { echo "::notice title=$1::$(sed -e 's/%/%25/g' "$2" | sed ':a;N;$!ba;s/\n/%0A/g')"; }
+          { echo "node $(node --version)"; echo "npm $(npm --version)"; } > versions.txt
+          note "Versions" versions.txt
+          npm ci 2>&1 | tee install.log
+          grep -i "warn" install.log > install-warnings.txt || echo "(no warnings)" > install-warnings.txt
+          note "npm ci warnings (normal install)" install-warnings.txt
+          npm install-scripts ls > scripts.txt 2>&1 || true
+          note "npm install-scripts ls" scripts.txt
 
       - name: Lint
         run: npx ng lint
@@ -40,6 +49,26 @@ jobs:
 
       - name: Build
         run: npx ng build
+
+      - name: Experiment - without install scripts
+        shell: bash
+        run: |
+          note() { echo "::notice title=$1::$(sed -e 's/%/%25/g' "$2" | sed ':a;N;$!ba;s/\n/%0A/g')"; }
+          ls dist/inteleg/browser > bundle-normal.txt
+          note "Bundle (normal install)" bundle-normal.txt
+          rm -rf node_modules dist
+          npm ci --ignore-scripts 2>&1 | tee install-ignore.log
+          grep -i "warn" install-ignore.log > ignore-warnings.txt || echo "(no warnings)" > ignore-warnings.txt
+          note "npm ci warnings (--ignore-scripts)" ignore-warnings.txt
+          : > results.txt
+          for cmd in "npx ng lint" "npx ng test --watch=false" "npx ng build"; do
+            if $cmd > out.log 2>&1; then echo "PASS: $cmd" >> results.txt; else echo "FAIL: $cmd" >> results.txt; tail -n 20 out.log >> results.txt; fi
+          done
+          note "Results (--ignore-scripts)" results.txt
+          ls dist/inteleg/browser > bundle-ignore.txt 2>&1 || true
+          note "Bundle (--ignore-scripts)" bundle-ignore.txt
+          if diff -q bundle-normal.txt bundle-ignore.txt; then echo "same file names" > diff.txt; else echo "DIFFERENT file names" > diff.txt; fi
+          note "Bundle comparison" diff.txt
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'

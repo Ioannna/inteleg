@@ -231,6 +231,15 @@ Recorded before the merge:
 - **`deploy` condition:** `github.event_name != 'pull_request' && github.ref == 'refs/heads/main'`. The `ref` check stops a manual `workflow_dispatch` on another branch from deploying.
 - **Concurrency group:** `pages-${{ github.ref }}`, so a pull request run never waits behind a deployment on `main`. Within one ref, a started run is not cancelled, as planned.
 
+**README changes at the owner's request.**
+
+- **Title:** "înțeleg", with diacritics. "inteleg" stays only where it is a technical name: the repository, URLs, the package and Angular project name, `dist/inteleg` and the base href.
+- **About:** reworded by the owner to "A mobile-first app that helps Romanian 8th-grade students prepare for the Evaluarea Națională math exam." "No accounts, no tracking" from the approved outline is removed for now (deferred).
+- **Design preview:**
+  - a new Figma export of the header and hero only, at 720 × 1208 (2×). It replaces the old 720 × 1600 full-page export at the same path, `docs/images/home-mobile.png`.
+  - shown with `<img … width="320">` instead of a Markdown image
+  - new caption: "Home page header and hero, designed in Figma for a 360 px wide phone screen."
+
 **allowScripts: local data (Windows, npm 11.20.0).**
 
 - `npm ci --ignore-scripts`, then `ng lint`, `ng test --watch=false` and `ng build`: all pass. The bundle is byte-identical (`main-MXF3NSRR.js`).
@@ -265,6 +274,10 @@ Recorded before the merge:
 | [47155632276](https://github.com/Ioannna/inteleg/actions/runs/47155632276) | `8c9a99c` install-scripts experiment (temporary) | Green, with the data below |
 | [47156116570](https://github.com/Ioannna/inteleg/actions/runs/47156116570) | `b823f8f` revert of the experiment | Green. The branch content equals `49fadb6` again. |
 | [47161454776](https://github.com/Ioannna/inteleg/actions/runs/47161454776) | `9b108bd` deny unneeded install scripts | `build` green: install, lint, test, build. Upload and `deploy` skipped. |
+| [47163715043](https://github.com/Ioannna/inteleg/actions/runs/47163715043) | `4b23f5b` mark U02 done, post-deploy checks pending | `build` green. Upload and `deploy` skipped. |
+| [47315111697](https://github.com/Ioannna/inteleg/actions/runs/47315111697) | `37ec9f4` reword README About section | `build` green. Upload and `deploy` skipped. |
+| [47315779606](https://github.com/Ioannna/inteleg/actions/runs/47315779606) | `44976b8` README design preview at 320 px | `build` green. Upload and `deploy` skipped. |
+| [47317821612](https://github.com/Ioannna/inteleg/actions/runs/47317821612) | `f53c73b` README design preview: header and hero | `build` green. Upload and `deploy` skipped. |
 
 **allowScripts: CI data (ubuntu-latest).**
 

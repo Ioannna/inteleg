@@ -8,8 +8,7 @@ E-learning app for math exam prep, built with Angular and ASP.NET Core using an 
 
 ## Design preview
 
-Home page design in Figma
-(mobile, 360 px).
+Home page header and hero, designed in Figma for a 360 px wide phone screen.
 
 <img src="docs/images/home-mobile.png" alt="Home page design: header and hero" width="320">
 

@@ -199,7 +199,7 @@ Then open the Actions tab on GitHub for the run results, and open the Pages URL.
 - [ ] All acceptance criteria are met. Everything that can be checked before the merge is met. The post-deploy checks below are pending.
 - [x] UI checks at 320, 360 and 414: not applicable, because there is no UI yet.
 - [x] This file records what changed from the approved plan.
-- [ ] The code has been reviewed by the owner.
+- [x] The code has been reviewed by the owner.
 
 ## Pending, verified after the merge
 

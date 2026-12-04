@@ -15,7 +15,7 @@ Home page design in Figma
 
 ## About
 
-înțeleg helps 8th-grade students in Romania prepare for the Evaluarea Națională math exam. It is mobile-first and in Romanian. There are no accounts and no tracking.
+A mobile-first app that helps Romanian 8th-grade students prepare for the Evaluarea Națională math exam.
 
 ## Tech stack
 
